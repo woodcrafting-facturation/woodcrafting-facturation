@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>WoodCrafting Facturation</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#E9DCCB"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <header class="header no-print">
+    <div class="brand">
+      <img src="icons/icon-192.png" alt="WoodCrafting"/>
+      <span>WoodCrafting Facturation</span>
+    </div>
+    <div class="nav">
+      <button data-goto="dashboard" class="active">Tableau de bord</button>
+      <button data-goto="clients">Clients</button>
+      <button data-goto="items">Articles</button>
+      <button data-goto="invoices">Factures</button>
+      <button data-goto="payments">Paiements</button>
+      <button data-goto="reports">Rapports</button>
+      <button data-goto="settings">Paramètres</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Dashboard -->
+    <section id="screen-dashboard" class="grid cols-2">
+      <div class="card">
+        <div class="small">Chiffre d'affaires</div>
+        <div id="dash-ca" class="total-box">0</div>
+      </div>
+      <div class="card">
+        <div class="small">Factures impayées</div>
+        <div id="dash-imp" class="total-box">0</div>
+      </div>
+      <div class="card">
+        <div class="small" style="margin-bottom:8px;">Dernières factures</div>
+        <table>
+          <thead><tr><th>Numéro</th><th>Client</th><th>Total</th><th>Statut</th></tr></thead>
+          <tbody id="dash-last"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Dashboard charts -->
+    <section class="grid cols-1" id="screen-dashboard-charts">
+      <div class="card chart-card">
+        <canvas id="salesChart" width="900" height="300" aria-label="Ventes mensuelles"></canvas>
+      </div>
+    </section>
+
+    <!-- Clients -->
+    <section id="screen-clients" style="display:none;">
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Ajouter un client</h3>
+          <form id="client-form" onsubmit="return false;">
+            <label>Nom*</label><input name="name" required/>
+            <label>Matricule fiscal</label><input name="fiscal"/>
+            <label>Téléphone</label><input name="phone"/>
+            <label>E-mail</label><input name="email"/>
+            <label>Adresse</label><textarea name="address"></textarea>
+            <div class="actions"><button id="client-add" class="primary">Ajouter</button></div>
+          </form>
+        </div>
+        <div id="clients-list" class="grid"></div>
+      </div>
+    </section>
+
+    <!-- Items -->
+    <section id="screen-items" style="display:none;">
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Ajouter un article/service</h3>
+          <form id="item-form" onsubmit="return false;">
+            <label>Désignation*</label><input name="name" required/>
+            <label>Unité</label><input name="unit" placeholder="u, m², m.l, etc."/>
+            <label>Prix (HT)</label><input name="price" type="number" step="0.001"/>
+            <div class="actions"><button id="item-add" class="primary">Ajouter</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Désignation</th><th>Unité</th><th>Prix</th><th></th></tr></thead>
+            <tbody id="items-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Invoices -->
+    <section id="screen-invoices" style="display:none;">
+      <div class="actions" style="margin-bottom:12px;"><button id="inv-new" class="primary">Nouvelle facture</button></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Numéro</th><th>Date</th><th>Client</th><th>Total</th><th>Restant</th><th>Actions</th></tr></thead>
+          <tbody id="inv-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Payments -->
+    <section id="screen-payments" style="display:none;">
+      <div class="card">
+        <table>
+          <thead><tr><th>Date</th><th>Facture</th><th>Mode</th><th>Montant</th></tr></thead>
+          <tbody id="pay-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Reports -->
+    <section id="screen-reports" style="display:none;">
+      <div class="grid cols-3">
+        <div class="card"><div class="small">Chiffre d'affaires</div><div id="rep-ca" class="total-box">0</div></div>
+        <div class="card"><div class="small">Total encaissé</div><div id="rep-paid" class="total-box">0</div></div>
+        <div class="card"><div class="small">Restant dû</div><div id="rep-due" class="total-box">0</div></div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section id="screen-settings" style="display:none;">
+      <div class="card">
+        <h3>Informations société</h3>
+        <div class="grid cols-2">
+          <div>
+            <label>Nom</label><input id="org-name"/>
+            <label>Slogan</label><input id="org-slogan"/>
+            <label>Adresse</label><textarea id="org-address"></textarea>
+          </div>
+          <div>
+            <label>Téléphone</label><input id="org-phone"/>
+            <label>E-mail</label><input id="org-email"/>
+            <label>TVA (ex: 0.19)</label><input id="org-tva" type="number" step="0.01"/>
+            <label>Devise</label><input id="org-currency"/>
+          </div>
+        </div>
+        <div class="actions" style="margin-top:12px;">
+          <button id="org-save" class="primary">Enregistrer</button>
+          <button id="export-json" class="soft">Exporter données</button>
+          <button id="import-json" class="soft">Importer</button>
+          <input id="import-file" type="file" accept="application/json" style="display:none"/>
+        </div>
+      </div>
+      <p class="small">Conseil : exporte régulièrement tes données en JSON.</p>
+    </section>
+
+    <!-- Modal -->
+    <div id="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); padding:16px; overflow:auto;"></div>
+  </main>
+
+  <footer class="footer no-print">© WoodCrafting Facturation — PWA hors-ligne.</footer>
+
+  <script>
+    if ("serviceWorker" in navigator) { navigator.serviceWorker.register("service-worker.js"); }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
